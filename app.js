@@ -1,4 +1,4 @@
-/* 漯食通 v2.7.0 · 纯前端，无后端，数据只存 localStorage；新手引导 + 多班级 + 课表导入 + 洗衣 + 趣智校园设备 + 创作者中心 */
+/* 河工通 v2.7.0 · 纯前端，无后端，数据只存 localStorage；新手引导 + 多班级 + 课表导入 + 洗衣 + 趣智校园设备 + 创作者中心 */
 'use strict';
 
 var LS_KEY = 'luoshitong_v1';
@@ -10,7 +10,7 @@ var DB = null;
 var viewWeek = null;    // 课表当前查看的周次
 var currentWeek = null;
 var CLASSES = [];       // 仓库里的班级 (data/classes.json)
-var ONBOARDING_CATALOG = { classCount: 20, grade: '2026级', colleges: [] };
+var ONBOARDING_CATALOG = { classCount: 6, grade: '2026级', colleges: [] };
 var LOCAL_CLASSES = []; // 本地导入的班级 [{id, name, data}]
 var currentClassId = null;
 var classLoadFailed = false;
@@ -81,12 +81,13 @@ function saveDB() {
 /* ---------- 周次 ---------- */
 var WEEK1 = new Date(2026, 7, 31); // 2026-08-31 第 1 周
 // 本校固定节次时间（导入新班级时默认沿用）
+/* 河南工学院教学作息时间（全年统一，见校办《作息时间》） */
 var DEFAULT_PERIODS = [
-  { slot: 1, periods: [1, 2], label: '第一、二节', start: '08:20', end: '09:50' },
-  { slot: 2, periods: [3, 4], label: '第三、四节', start: '10:10', end: '11:50' },
-  { slot: 3, periods: [5, 6], label: '第五、六节', start: '14:40', end: '16:10' },
-  { slot: 4, periods: [7, 8], label: '第七、八节', start: '16:20', end: '17:50' },
-  { slot: 5, periods: [9, 10], label: '第九、十节', start: '18:40', end: '20:10' }
+  { slot: 1, periods: [1, 2], label: '第一、二节', start: '08:00', end: '09:50' },
+  { slot: 2, periods: [3, 4], label: '第三、四节', start: '10:10', end: '12:00' },
+  { slot: 3, periods: [5, 6], label: '第五、六节', start: '14:30', end: '16:20' },
+  { slot: 4, periods: [7, 8], label: '第七、八节', start: '16:40', end: '18:30' },
+  { slot: 5, periods: [9, 10], label: '第九、十节', start: '19:30', end: '21:20' }
 ];
 function periodOf(slot) {
   var found = null;
@@ -507,7 +508,7 @@ function todayAlertsHtml() {
       (d < 0 ? '已到期 ' + (-d) + ' 天' : d === 0 ? '今天到期' : '还剩 ' + d + ' 天到期') + '</div>';
   });
   if (powerLowBalance()) {
-    html += '<div class="warn">⚠️ 电费余额只剩 ' + DB.power.balance + ' 度（低于 20），记得去金雀充点电。</div>';
+    html += '<div class="warn">⚠️ 电费余额只剩 ' + DB.power.balance + ' 度（低于 20），记得及时充电费。</div>';
   }
   return html;
 }
@@ -534,7 +535,7 @@ function setTheme(setting) {
 }
 var PANEL_HUBS = {
   study: { view: 'view-study', label: '学习', items: [['schedule', '课表'], ['homework', '作业'], ['grades', '成绩'], ['chaoxing', '学习通']] },
-  life: { view: 'view-life', label: '生活', items: [['laundry', '洗衣'], ['qzxy', '趣智设备'], ['parcels', '快递'], ['electricity', '电费']] }
+  life: { view: 'view-life', label: '生活', items: [['qzxy', '趣智设备'], ['parcels', '快递'], ['electricity', '电费']] }
 };
 function loadPanelOrder() {
   try {
@@ -795,11 +796,11 @@ function renderOnboarding() {
   var search = $('#onboarding-search');
   if (search) {
     search.value = '';
-    search.placeholder = step === 1 ? '搜学院，如：经济管理' : step === 2 ? '搜专业，如：电子商务' : '搜班级，如：2班';
+    search.placeholder = step === 1 ? '搜学院，如：电气' : step === 2 ? '搜专业，如：电缆工程' : '搜班级，如：2班';
   }
   $('#onboarding-back').disabled = step === 1;
   var next = $('#onboarding-next');
-  next.textContent = step === 3 ? '进入漯食通' : '下一步';
+  next.textContent = step === 3 ? '进入河工通' : '下一步';
   next.disabled = !onboardingSelection();
 }
 function showOnboarding() {
@@ -896,7 +897,7 @@ function clearClass() {
   classLoadFailed = false;
   try { localStorage.removeItem(LS_CLASS_KEY); } catch (e) { /* 忽略 */ }
   var sub = $('#brand-sub');
-  if (sub) sub.textContent = '漯河食品工程职业大学';
+  if (sub) sub.textContent = '河南工学院';
   renderClassSelect();
   fillCourseSelects();
   renderAll();
@@ -919,7 +920,7 @@ function afterClassLoaded() {
   updateHeaderDate();
   viewWeek = currentWeek;
   var sub = $('#brand-sub');
-  if (sub && TT.meta) sub.textContent = (TT.meta.school || '漯河食品工程职业大学') + ' · ' + (TT.meta.className || '');
+  if (sub && TT.meta) sub.textContent = (TT.meta.school || '河南工学院') + ' · ' + (TT.meta.className || '');
   var sel = $('#class-select');
   if (sel) sel.value = currentClassId;
   fillCourseSelects();
@@ -986,7 +987,7 @@ function renderToday() {
       '<p>先选择你的班级，接下来的课表和提醒会出现在这里。</p>' +
       '</section>' +
       '<section class="card welcome-card page-enter">' +
-      '<div class="welcome-title">欢迎来到漯食通</div>' +
+      '<div class="welcome-title">欢迎来到河工通</div>' +
       '<p class="muted">课表按班级来，先选你的班；作业、成绩、取件码这些只记在你自己手机上。</p>' +
       '<div class="class-pick-list">' + classPickButtonsHtml() +
       '<button class="btn btn-primary" type="button" data-goto-import>导入我的课表</button></div>' +
@@ -1292,8 +1293,8 @@ function renderParcels() {
 }
 
 /* ---------- 生活：电费 ---------- */
-var POWER_PLATFORM_URL = 'https://www.jinquedq.com/node/web/wechat/personal/deviceElecWeb';
-
+/* 河南工学院电费没有面向学生的公开只读接口，且按楼栋走不同官方渠道（易校园 / IECMS 智慧能源 / 现场缴费），
+   所以只做「官方渠道说明 + 手动记录余额 + 趋势图 + 低余额提醒」。 */
 function isWechatBrowser() {
   return /MicroMessenger/i.test((navigator && navigator.userAgent) || '');
 }
@@ -1312,28 +1313,6 @@ function formatPowerUpdatedAt(value) {
   }
 }
 
-function copyPowerPlatformLink() {
-  var box = $('#power-platform-url');
-  if (!box) return;
-  var done = function () {
-    var btn = $('#power-platform-copy');
-    if (btn) btn.textContent = '已复制链接';
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(POWER_PLATFORM_URL).then(done).catch(function () {
-      box.focus();
-      if (box.select) box.select();
-      if (document.execCommand) document.execCommand('copy');
-      done();
-    });
-  } else {
-    box.focus();
-    if (box.select) box.select();
-    if (document.execCommand) document.execCommand('copy');
-    done();
-  }
-}
-
 function renderPower() {
   var card = $('#power-card');
   var pw = DB.power;
@@ -1345,14 +1324,8 @@ function renderPower() {
   });
   var months = Object.keys(byMonth).sort().map(function (m) { return m + ' ' + byMonth[m] + '度'; }).join(' · ');
   var warn = (pw.balance != null && pw.balance < pw.threshold)
-    ? '<div class="warn">⚠️ 余额 ' + pw.balance + ' 度，低于提醒线 ' + pw.threshold + ' 度，记得去金雀充点电。</div>' : '';
-  var inWechat = isWechatBrowser();
+    ? '<div class="warn">⚠️ 余额 ' + pw.balance + ' 度，低于提醒线 ' + pw.threshold + ' 度，记得及时充电费。</div>' : '';
   var updated = formatPowerUpdatedAt(pw.balanceUpdatedAt);
-  var platformAction = (inWechat
-    ? '<a class="btn btn-primary" id="power-platform-open" href="' + POWER_PLATFORM_URL + '" target="_blank" rel="noopener">打开官方平台</a>'
-    : '') +
-    '<button class="btn' + (inWechat ? '' : ' btn-primary') + '" id="power-platform-copy" type="button">' +
-    (inWechat ? '复制官方链接' : '复制链接到微信打开') + '</button>';
   var balanceValue = pw.balance == null ? '未设置' : pw.balance;
   var meterPct = pw.balance == null ? 0 : Math.max(2, Math.min(100, pw.balance));
   card.innerHTML =
@@ -1366,14 +1339,15 @@ function renderPower() {
     '<div class="power-meter-note"><span>低余额提醒线 ' + pw.threshold + ' 度</span><span>' + (pw.balance == null ? '等待记录' : '仅供本人查看') + '</span></div>' +
     warn +
     '<section class="power-mode platform-card">' +
-    '<div class="platform-top"><span>官方数据源</span><span>微信</span></div>' +
-    '<div class="power-mode-head"><span class="pill">方案 3 · 临时</span><strong>官方入口 + 手动记录</strong></div>' +
-    '<p class="muted">平台登录只在微信内有效，漯食通暂不读取平台账号，也不会把手动余额冒充成实时数据。</p>' +
-    '<input class="power-platform-url" id="power-platform-url" type="text" readonly aria-label="智能充电物联平台官方链接" value="' + POWER_PLATFORM_URL + '">' +
-    '<div class="btn-row">' + platformAction + '</div>' +
-    '<p class="hint">' + (inWechat
-      ? '已检测到微信浏览器：点“打开官方平台”，进入账号管理查看电表；查到后回这里手填余额。'
-      : '当前不在微信内：先复制链接，再打开微信粘贴访问；普通浏览器登录不了这个电表页。') + '</p>' +
+    '<div class="platform-top"><span>官方缴费渠道</span><span>手动记录</span></div>' +
+    '<div class="power-mode-head"><span class="pill">方案 3 · 临时</span><strong>官方渠道查询 + 手动记录</strong></div>' +
+    '<p class="muted">电费按楼栋走不同平台，登录也只在微信 / APP 内有效，河工通不读取平台账号，也不会把手动余额冒充成实时数据。</p>' +
+    '<ul class="hint" style="margin:0 0 8px 18px;padding:0">' +
+    '<li>科苑 1、2 号楼：易校园 APP → 缴电费</li>' +
+    '<li>文苑区、静苑 1—3 号楼：微信公众号「IECMS智慧能源」→ 缴费中心（单位：河工院，编码：888888）</li>' +
+    '<li>科苑 3、4、5 号楼：现场缴费（科苑 4 号楼一楼大厅）</li>' +
+    '</ul>' +
+    '<p class="hint">在官方渠道查到余额后，回这里手填一下，就能看趋势和低余额提醒。</p>' +
     '</section>' +
     '<div class="power-update">' +
     '<label>更新当前余额<input id="power-balance" type="number" min="0" step="1" value="' + (pw.balance == null ? '' : pw.balance) + '" placeholder="输入余额（度）"></label>' +
@@ -1394,7 +1368,6 @@ function renderPower() {
     '<input id="power-kwh" type="number" min="1" step="1" placeholder="度数，如 60" required>' +
     '<button class="btn btn-primary" type="submit">＋ 记一笔购电</button></form>' +
     '</section>';
-  $('#power-platform-copy').addEventListener('click', copyPowerPlatformLink);
   $('#power-balance-save').addEventListener('click', function () {
     var v = parseFloat($('#power-balance').value);
     if (isNaN(v) || v < 0) { alert('请输入正确的余额度数'); return; }
@@ -2584,13 +2557,14 @@ function fillCourseSelects() {
   });
 }
 
-/* ---------- 建议反馈：拼 mailto 发到作者邮箱 ---------- */
+/* ---------- 建议反馈：拼 mailto 发到维护者邮箱 ---------- */
+var FEEDBACK_EMAIL = 'your-email@example.com'; // 改成你自己的邮箱，建议反馈会发到这里
 function buildFeedbackMailto() {
   var content = ($('#feedback-content').value || '').trim();
   if (!content) return null;
   var name = ($('#feedback-name').value || '').trim();
   var body = content + (name ? '\n\n— ' + name : '');
-  return 'mailto:meiyzzn1@gmail.com?subject=' + encodeURIComponent('漯食通建议反馈') +
+  return 'mailto:' + FEEDBACK_EMAIL + '?subject=' + encodeURIComponent('河工通建议反馈') +
     '&body=' + encodeURIComponent(body);
 }
 
@@ -3110,7 +3084,7 @@ function bindEvents() {
           renderAll();
         }
         alert('导入成功');
-      } catch (err) { alert('导入失败：文件不是漯食通的备份'); }
+      } catch (err) { alert('导入失败：文件不是河工通的备份'); }
     };
     r.readAsText(f);
     e.target.value = '';
@@ -5450,7 +5424,7 @@ function buildLocalTimetable(className, rows) {
   if (minWeek === 99) { minWeek = 1; maxWeek = 19; }
   return {
     meta: {
-      school: '漯河食品工程职业大学',
+      school: '河南工学院',
       college: '',
       grade: '',
       major: '',
@@ -5621,7 +5595,7 @@ function loadOnboardingCatalog() {
       };
     })
     .catch(function () {
-      ONBOARDING_CATALOG = { classCount: 20, grade: '2026级', colleges: [] };
+      ONBOARDING_CATALOG = { classCount: 6, grade: '2026级', colleges: [] };
     });
 }
 function init() {
@@ -5649,15 +5623,7 @@ function init() {
       .then(function (data) { CLASSES = (data && data.classes) || []; })
       .catch(function () {
         // classes.json 读不到时只用来解析「已保存」的班级 id，不再给新访客自动选班
-        CLASSES = [{
-          id: '2026-dianshang-2',
-          name: '2026级电子商务本科2班',
-          file: 'timetable-2026-dianshang-2.json',
-          college: '经济管理学院',
-          major: '电子商务（本科）',
-          grade: '2026级',
-          classNo: 2
-        }];
+        CLASSES = [];
       }),
     loadOnboardingCatalog()
   ])
@@ -5674,7 +5640,7 @@ function init() {
       }
       // 新访客：不默认任何班，显示欢迎卡 / 选班提示
       var sub = $('#brand-sub');
-      if (sub) sub.textContent = '漯河食品工程职业大学';
+      if (sub) sub.textContent = '河南工学院';
       fillCourseSelects();
       renderAll();
       var onboardingRecord = readOnboardingRecord();

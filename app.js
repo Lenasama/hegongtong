@@ -1397,7 +1397,7 @@ function renderPower() {
 /* ---------- 生活：洗衣记录 ---------- */
 function renderWash() {
   var list = $('#wash-list');
-  if (!DB.washLog.length) { list.innerHTML = '<div class="empty">还没有洗衣记录。</div>'; return; }
+  if (!DB.washLog.length) { list.innerHTML = '<div class="empty">还没有消费记录。</div>'; return; }
   list.innerHTML = DB.washLog.slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).map(function (w) {
     return '<div class="log-row"><span>' + esc(w.date) + ' · ' + esc(w.type) + (w.note ? ' · ' + esc(w.note) : '') + '</span>' +
       '<button class="btn btn-small" data-wash-del="' + w.id + '">删除</button></div>';
